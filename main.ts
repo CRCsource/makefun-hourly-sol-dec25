@@ -4,6 +4,8 @@
 // Deterministic: no clock, no randomness.
 import { runBars, type BarsState, type OrderInput } from './vendor/makefun-bars.ts';
 
+// Strategy parameters (values unchanged): lookback/rebal in hourly bars, topN/weightBps/
+// exposureBps cap concentration, minRet/volPen gate entries, stop/trail control exits.
 const P = {"lookback": 24, "rebal": 24, "topN": 3, "weightBps": 2000, "exposureBps": 7000, "minRet": 0.0, "volPen": 1.5, "stop": 0.1, "trail": 0.07};
 const hist = new Map<string, number[]>();
 const peak = new Map<string, number>();
@@ -24,6 +26,7 @@ function vol(a: number[], n: number): number {
   return Math.sqrt(rs.reduce((x,y)=>x+(y-m)*(y-m),0)/rs.length);
 }
 function ema(a: number[], n: number): number {
+  if (!a.length || n <= 0) return 0; // guard empty series / invalid period
   const k = 2/(n+1); let e = a[0];
   for (const x of a) e = x*k + e*(1-k);
   return e;
